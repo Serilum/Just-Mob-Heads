@@ -1,7 +1,7 @@
 package com.serilum.justmobheads;
 
-import com.natamus.collective.config.DuskConfigCustomFile;
-import com.natamus.collective.translations.ServerTranslationPack;
+import com.serilum.collective.config.DuskConfigCustomFile;
+import com.serilum.collective.translations.ServerTranslationPack;
 import com.serilum.justmobheads.config.ConfigHandler;
 import com.serilum.justmobheads.util.HeadData;
 import com.serilum.justmobheads.util.Reference;

@@ -1,9 +1,9 @@
 package com.serilum.justmobheads.util;
 
 import com.mojang.datafixers.util.Pair;
-import com.natamus.collective.functions.EntityFunctions;
-import com.natamus.collective.functions.HeadFunctions;
-import com.natamus.collective.functions.MessageFunctions;
+import com.serilum.collective.functions.EntityFunctions;
+import com.serilum.collective.functions.HeadFunctions;
+import com.serilum.collective.functions.MessageFunctions;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;

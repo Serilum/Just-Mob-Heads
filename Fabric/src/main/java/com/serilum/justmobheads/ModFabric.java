@@ -1,9 +1,9 @@
 package com.serilum.justmobheads;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
-import com.natamus.collective.fabric.callbacks.CollectiveEntityEvents;
-import com.natamus.collective.fabric.callbacks.CollectivePlayerEvents;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
+import com.serilum.collective.fabric.callbacks.CollectiveEntityEvents;
+import com.serilum.collective.fabric.callbacks.CollectivePlayerEvents;
 import com.serilum.justmobheads.cmds.CommandJmh;
 import com.serilum.justmobheads.events.HeadDropEvent;
 import com.serilum.justmobheads.util.Reference;

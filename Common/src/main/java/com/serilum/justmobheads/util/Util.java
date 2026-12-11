@@ -1,6 +1,6 @@
 package com.serilum.justmobheads.util;
 
-import com.natamus.collective.functions.DataFunctions;
+import com.serilum.collective.functions.DataFunctions;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

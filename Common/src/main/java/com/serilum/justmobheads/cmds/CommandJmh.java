@@ -1,20 +1,20 @@
 package com.serilum.justmobheads.cmds;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.natamus.collective.functions.MessageFunctions;
-import com.natamus.collective.functions.StringFunctions;
+import com.serilum.collective.functions.MessageFunctions;
+import com.serilum.collective.functions.StringFunctions;
 import com.serilum.justmobheads.functions.JmhCommandFunctions;
 import com.serilum.justmobheads.util.HeadData;
 import com.serilum.justmobheads.util.MobHeads;
 import com.serilum.justmobheads.util.Util;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +25,7 @@ import java.util.List;
 
 public class CommandJmh {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("jmh").requires((iCommandSender) -> iCommandSender.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+		dispatcher.register(Commands.literal("jmh").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 			.then(Commands.literal("reload")
 			.executes((command) -> {
 				CommandSourceStack source = command.getSource();
@@ -58,22 +58,22 @@ public class CommandJmh {
 				return 1;
 			})))
 			.then(Commands.literal("head")
-			.then(Commands.argument("mob-name", StringArgumentType.string()).suggests(JmhCommandFunctions.mobHeadSuggestions)
+			.then(Commands.argument("mob-name", StringArgument.string()).suggests(JmhCommandFunctions.mobHeadSuggestions)
 			.executes((command) -> {
 				return headCommand(command, 1);
 			})))
 			.then(Commands.literal("head")
-			.then(Commands.argument("mob-name", StringArgumentType.string()).suggests(JmhCommandFunctions.mobHeadSuggestions)
-			.then(Commands.argument("amount", IntegerArgumentType.integer(1, 64))
+			.then(Commands.argument("mob-name", StringArgument.string()).suggests(JmhCommandFunctions.mobHeadSuggestions)
+			.then(Commands.argument("amount", IntegerArgument.integer(1, 64))
 			.executes((command) -> {
-				return headCommand(command, IntegerArgumentType.getInteger(command, "amount"));
+				return headCommand(command, IntegerArgument.getInteger(command, "amount"));
 			}))))
 		);
 	}
 
 	private static int headCommand(CommandContext<CommandSourceStack> command, int amount) {
 		CommandSourceStack source = command.getSource();
-		String mobname = StringArgumentType.getString(command, "mob-name").toLowerCase();
+		String mobname = StringArgument.getString(command, "mob-name").toLowerCase();
 
 		if (!HeadData.headTextureData.containsKey(mobname)) {
 			MessageFunctions.sendTranslatableMessage(source, "collective.justmobheads.message.mobnameexistget", ChatFormatting.RED, mobname);

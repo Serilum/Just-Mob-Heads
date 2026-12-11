@@ -1,7 +1,7 @@
 package com.serilum.justmobheads.events;
 
 import com.mojang.authlib.GameProfile;
-import com.natamus.collective.functions.MessageFunctions;
+import com.serilum.collective.functions.MessageFunctions;
 import com.serilum.justmobheads.config.ConfigHandler;
 import com.serilum.justmobheads.util.HeadData;
 import com.serilum.justmobheads.util.MobHeads;

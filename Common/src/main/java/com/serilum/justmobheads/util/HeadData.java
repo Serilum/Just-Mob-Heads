@@ -275,6 +275,9 @@ public class HeadData {
 		// 26.2
 		defaultHeadChances.put("sulfur_cube", 0.05); headTextureData.put("sulfur_cube", new Pair<>("b2b07fd5-2576-4ad8-ba31-6851cabf39d7", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjA1ZWMwMjQxZjA4NGUxNzc2YTIwMWY2ZGY4YzEyNGM4NjM3NjcxZmQ4NWUwYWY1ZTc3MDkwZjRlOWMzODYwMiJ9fX0=")); headNoteBlockSounds.put("sulfur_cube", "minecraft:entity.small_sulfur_cube.squish");
 
+		// 26.4
+		defaultHeadChances.put("frostbite", 0.1); headTextureData.put("frostbite", new Pair<>("85a61e39-eb49-4638-aa8c-96ce560ceded", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWFkYWZlNDMwMjIxNzc0OWE4NWMyOTc1NTgwNGRhYTYyYzA4MWYyZWM3M2IyOTIzZmZlOWNkMTZhODc4MTI0MCJ9fX0=")); headNoteBlockSounds.put("frostbite", "minecraft:entity.frostbite.ambient");
+
 		defaultHeadChances.put("creeper", ConfigHandler.creeperSkeletonZombieDropChance);
 		defaultHeadChances.put("skeleton", ConfigHandler.creeperSkeletonZombieDropChance);
 		defaultHeadChances.put("zombie", ConfigHandler.creeperSkeletonZombieDropChance);
