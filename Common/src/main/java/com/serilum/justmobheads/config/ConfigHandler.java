@@ -18,6 +18,7 @@ public class ConfigHandler extends DuskConfig {
 	@Entry(min = 0, max = 1.0) public static double creeperSkeletonZombieDropChance = 0.1;
 	@Entry public static boolean onlyDropHeadsByChargedCreeper = false;
 	@Entry public static boolean onlyDropHeadsByPlayerKill = false;
+	@Entry public static boolean showHeadsInLootViewers = true;
 
 	public static void initConfig() {
 		configMetaData.put("mobSpecificDropChances", Arrays.asList(
@@ -43,6 +44,9 @@ public class ConfigHandler extends DuskConfig {
 		));
 		configMetaData.put("onlyDropHeadsByPlayerKill", Arrays.asList(
 			"When enabled, only drops mob heads if the source on death is from a player."
+		));
+		configMetaData.put("showHeadsInLootViewers", Arrays.asList(
+			"Whether the heads are shown as mob drops in Just Enough Resources and Advanced Loot Info."
 		));
 
 		DuskConfig.init(Reference.NAME, Reference.MOD_ID, ConfigHandler.class);

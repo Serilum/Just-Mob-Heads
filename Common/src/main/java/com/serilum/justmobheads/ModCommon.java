@@ -1,5 +1,6 @@
 package com.serilum.justmobheads;
 
+import com.serilum.collective.compat.LootViewerCompatibility;
 import com.serilum.collective.config.DuskConfigCustomFile;
 import com.serilum.collective.translations.ServerTranslationPack;
 import com.serilum.justmobheads.config.ConfigHandler;
@@ -18,6 +19,8 @@ public class ModCommon {
 		HeadData.init();
 		DuskConfigCustomFile.addFixedIdValues(Reference.MOD_ID, "headchances.txt", "Head Chances", "The chance a mob drops its head, from 0 to 1. Set it to 0 to turn a head off.", "entity_type", Util::getHeadChances, Util::setHeadChances);
 		DuskConfigCustomFile.setDefaults(Reference.MOD_ID, "headchances.txt", Util::getDefaultHeadChances);
+
+		LootViewerCompatibility.registerExtraMobDrops(Util::getExtraMobDrops);
 
 		ServerTranslationPack.requireClientTranslations(Reference.NAME);
 	}
