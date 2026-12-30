@@ -5,6 +5,7 @@ import com.natamus.collective.functions.MessageFunctions;
 import com.serilum.justmobheads.config.ConfigHandler;
 import com.serilum.justmobheads.util.HeadData;
 import com.serilum.justmobheads.util.MobHeads;
+import com.serilum.justmobheads.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -59,63 +60,40 @@ public class HeadDropEvent {
 			}
 		}
 		
-		String mobname = MobHeads.getName(entity);
-		if (mobname.equals("")) {
+		String mobName = MobHeads.getName(entity);
+		if (mobName.isEmpty()) {
 			return;
 		}
-		
-		double extrachance = 0;
+
+		double extraChance = 0;
 		Entity source = damageSource.getEntity();
 		if (ConfigHandler.enableLootingEnchant && source instanceof Player) {
 			int looting = EnchantmentHelper.getEnchantmentLevel(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING), (LivingEntity)source);
 			if (looting > 0) {
-				extrachance = 0.025 + (looting/100F);
+				extraChance = 0.025 + (looting/100F);
 			}
 		}
 		
-		String headname = "";
-		if (mobname.equals("creeper") || mobname.equals("zombie") || mobname.equals("skeleton")) {
-			if (ConfigHandler.enableStandardHeads) {
-				headname = mobname.substring(0, 1).toUpperCase() + mobname.substring(1) + " Head";
-			}
-			else {
-				return;
-			}
-		}
-		
-		double chance = ConfigHandler.overallDropChance;
-		if (ConfigHandler.mobSpecificDropChances) {
-			if (HeadData.headChances.containsKey(mobname)) {
-				chance = HeadData.headChances.get(mobname);
-			}
-			else if (!headname.equals("")) {
-				chance = ConfigHandler.creeperSkeletonZombieDropChance;
-			}
+		if (Util.isStandardHead(mobName) && !ConfigHandler.enableStandardHeads) {
+			return;
 		}
 
+		double chance = Util.getHeadDropChance(mobName);
 		if (chance <= 0) {
 			return;
 		}
 
-		if (Math.random() > chance + extrachance) {
+		if (Math.random() > chance + extraChance) {
 			return;
 		}
-		
+
+		ItemStack headStack = Util.getDroppedHead(mobName);
+		if (headStack == null) {
+			return;
+		}
+
 		BlockPos pos = entity.blockPosition();
-		ItemEntity mobhead;
-		if (headname.equals("")) {
-			ItemStack headstack = MobHeads.getMobHead(mobname, 1);
-			if (headstack == null) {
-				return;
-			}
-			
-			mobhead = new ItemEntity(level, pos.getX(), pos.getY()+1, pos.getZ(), headstack);
-		}
-		else {
-			mobhead = new ItemEntity(level,pos.getX(), pos.getY()+1, pos.getZ(), MobHeads.getStandardHead(headname));
-		}
-		
-		level.addFreshEntity(mobhead);
+		level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY()+1, pos.getZ(), headStack));
 	}
 
 	public static void onItemPickup(Level level, Player player, ItemStack itemStack) {

@@ -1,6 +1,12 @@
 package com.serilum.justmobheads.util;
 
 import com.natamus.collective.functions.DataFunctions;
+import com.natamus.collective.objects.ExtraMobDrop;
+import com.serilum.justmobheads.config.ConfigHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -12,15 +18,99 @@ public class Util {
 	private static final String dirpath = DataFunctions.getConfigDirectory() + File.separator + "justmobheads";
 	private static final File dir = new File(dirpath);
 	private static final File file = new File(dirpath + File.separator + "headchances.txt");
-	
+	private static final List<String> headsOfSpecialMobs = Arrays.asList("charged_creeper", "jeb_sheep", "toast_rabbit", "killer_rabbit");
+
+	public static List<ExtraMobDrop> getExtraMobDrops(EntityType<?> entityType) {
+		List<ExtraMobDrop> extraMobDrops = new ArrayList<>();
+		if (!ConfigHandler.showHeadsInLootViewers) {
+			return extraMobDrops;
+		}
+
+		for (String headName : getHeadNames(entityType)) {
+			double dropChance = getHeadDropChance(headName);
+			if (dropChance > 0) {
+				extraMobDrops.add(new ExtraMobDrop(getDroppedHead(headName), dropChance));
+			}
+		}
+
+		return extraMobDrops;
+	}
+
+	public static List<String> getHeadNames(EntityType<?> entityType) {
+		List<String> headNames = new ArrayList<>();
+		String mobName = EntityType.getKey(entityType).getPath();
+		if (isStandardHead(mobName)) {
+			if (ConfigHandler.enableStandardHeads) {
+				headNames.add(mobName);
+			}
+
+			return headNames;
+		}
+
+		for (String headName : HeadData.headTextureData.keySet()) {
+			if (!headsOfSpecialMobs.contains(headName) && getMobNameOfHead(headName).equals(mobName)) {
+				headNames.add(headName);
+			}
+		}
+		Collections.sort(headNames);
+
+		return headNames;
+	}
+
+	public static String getMobNameOfHead(String headName) {
+		if (isVillagerProfession(headName)) {
+			return "villager";
+		}
+		if (headName.startsWith("zombie_") && isVillagerProfession(headName.substring("zombie_".length()))) {
+			return "zombie_villager";
+		}
+
+		String mobName = headName;
+		while (mobName.contains("_") && !BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.withDefaultNamespace(mobName))) {
+			mobName = mobName.substring(mobName.indexOf("_") + 1);
+		}
+
+		return mobName;
+	}
+
+	public static boolean isVillagerProfession(String name) {
+		return BuiltInRegistries.VILLAGER_PROFESSION.containsKey(ResourceLocation.withDefaultNamespace(name));
+	}
+
+	public static boolean isStandardHead(String mobName) {
+		return mobName.equals("creeper") || mobName.equals("zombie") || mobName.equals("skeleton");
+	}
+
+	public static double getHeadDropChance(String mobName) {
+		if (!ConfigHandler.mobSpecificDropChances) {
+			return ConfigHandler.overallDropChance;
+		}
+
+		if (HeadData.headChances.containsKey(mobName)) {
+			return HeadData.headChances.get(mobName);
+		}
+
+		if (isStandardHead(mobName)) {
+			return ConfigHandler.creeperSkeletonZombieDropChance;
+		}
+
+		return ConfigHandler.overallDropChance;
+	}
+
+	public static ItemStack getDroppedHead(String mobName) {
+		if (isStandardHead(mobName)) {
+			return MobHeads.getStandardHead(MobHeads.capitalizeFirst(mobName) + " Head");
+		}
+
+		return MobHeads.getMobHead(mobName, 1);
+	}
+
 	public static boolean generateChanceConfig(Map<String, Double> defaultchances) throws IOException {
 		HeadData.headChances = new HashMap<String, Double>();
 		
 		PrintWriter writer;
 		if (!dir.isDirectory() || !file.isFile()) {
-			if (!dir.mkdirs()) {
-				return false;
-			}
+			boolean ignored = dir.mkdirs();
 			writer = new PrintWriter(dirpath + File.separator + "headchances.txt", StandardCharsets.UTF_8);
 		}
 		else {
