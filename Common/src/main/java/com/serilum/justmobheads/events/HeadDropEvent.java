@@ -6,6 +6,7 @@ import com.natamus.collective.functions.StringFunctions;
 import com.serilum.justmobheads.config.ConfigHandler;
 import com.serilum.justmobheads.util.HeadData;
 import com.serilum.justmobheads.util.MobHeads;
+import com.serilum.justmobheads.util.Util;
 import joptsimple.internal.Strings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -31,8 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
 
 public class HeadDropEvent {	
-	public static void mobItemDrop(Level world, Entity entity, DamageSource damageSource) {
-		if (world.isClientSide) {
+	public static void mobItemDrop(Level level, Entity entity, DamageSource damageSource) {
+		if (level.isClientSide) {
 			return;
 		}
 		
@@ -65,63 +66,40 @@ public class HeadDropEvent {
 			}
 		}
 		
-		String mobname = MobHeads.getName(entity);
-		if (mobname.equals("")) {
+		String mobName = MobHeads.getName(entity);
+		if (mobName.isEmpty()) {
 			return;
 		}
-		
-		double extrachance = 0;
+
+		double extraChance = 0;
 		Entity source = damageSource.getEntity();
 		if (ConfigHandler.enableLootingEnchant && source instanceof Player) {
 			int looting = EnchantmentHelper.getMobLooting((LivingEntity)source);
 			if (looting > 0) {
-				extrachance = 0.025 + (looting/100F);
+				extraChance = 0.025 + (looting/100F);
 			}
 		}
 		
-		String headname = "";
-		if (mobname.equals("creeper") || mobname.equals("zombie") || mobname.equals("skeleton")) {
-			if (ConfigHandler.enableStandardHeads) {
-				headname = mobname.substring(0, 1).toUpperCase() + mobname.substring(1) + " Head";
-			}
-			else {
-				return;
-			}
-		}
-		
-		double chance = ConfigHandler.overallDropChance;
-		if (ConfigHandler.mobSpecificDropChances) {
-			if (HeadData.headChances.containsKey(mobname)) {
-				chance = HeadData.headChances.get(mobname);
-			}
-			else if (!headname.equals("")) {
-				chance = ConfigHandler.creeperSkeletonZombieDropChance;
-			}
+		if (Util.isStandardHead(mobName) && !ConfigHandler.enableStandardHeads) {
+			return;
 		}
 
+		double chance = Util.getHeadDropChance(mobName);
 		if (chance <= 0) {
 			return;
 		}
 
-		if (Math.random() > chance + extrachance) {
+		if (Math.random() > chance + extraChance) {
 			return;
 		}
-		
+
+		ItemStack headStack = Util.getDroppedHead(mobName);
+		if (headStack == null) {
+			return;
+		}
+
 		BlockPos pos = entity.blockPosition();
-		ItemEntity mobhead;
-		if (headname.equals("")) {
-			ItemStack headstack = MobHeads.getMobHead(mobname, 1);
-			if (headstack == null) {
-				return;
-			}
-			
-			mobhead = new ItemEntity(world, pos.getX(), pos.getY()+1, pos.getZ(), headstack);
-		}
-		else {
-			mobhead = new ItemEntity(world,pos.getX(), pos.getY()+1, pos.getZ(), MobHeads.getStandardHead(headname));
-		}
-		
-		world.addFreshEntity(mobhead);
+		level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY()+1, pos.getZ(), headStack));
 	}
 	
 	public static void onItemPickup(Level level, Player player, ItemStack itemStack) {
@@ -168,14 +146,14 @@ public class HeadDropEvent {
 	}
 
 	// Legacy code for previously generated mob heads. Might be removed in the future.
-	public static boolean onPlayerHeadBreak(Level world, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
+	public static boolean onPlayerHeadBreak(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
 		Block block = state.getBlock();
 		if (block instanceof SkullBlock || block instanceof WallSkullBlock) {
 			if (player.isCreative()) {
 				return true;
 			}
 
-			BlockEntity targetBlockEntity = world.getBlockEntity(pos);
+			BlockEntity targetBlockEntity = level.getBlockEntity(pos);
 			if (!(targetBlockEntity instanceof SkullBlockEntity)) {
 				return true;
 			}
@@ -227,9 +205,9 @@ public class HeadDropEvent {
 
 			ItemStack named_headstack = MobHeads.getMobHead(correctheadname, 1);
 			if (named_headstack != null ) {
-				world.destroyBlock(pos, false);
+				level.destroyBlock(pos, false);
 
-				world.addFreshEntity(new ItemEntity(world, pos.getX(), pos.getY()+0.5, pos.getZ(), named_headstack));
+				level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY()+0.5, pos.getZ(), named_headstack));
 				return false;
 			}
 		}
